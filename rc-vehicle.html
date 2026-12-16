@@ -1,0 +1,972 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2d">
+  <meta name="description" content="Autonomous RC vehicle case study by Santosh Nagaprasanna: chassis redesign, custom CAD, embedded integration, and camera-based navigation.">
+  <title>Autonomous RC Vehicle | Santosh Nagaprasanna</title>
+  <link rel="stylesheet" href="assets/portfolio.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #142236;
+      --ink-soft: #32445b;
+      --muted: #64768b;
+      --paper: #f2f6f8;
+      --white: #ffffff;
+      --line: #d9e2e9;
+      --navy: #101d2d;
+      --navy-2: #17283b;
+      --blue: #3858f4;
+      --blue-light: #e8edff;
+      --lime: #d9f76c;
+      --mint: #b7e7d5;
+      --coral: #ff896f;
+      --shadow: 0 18px 54px rgba(21, 41, 63, .09);
+      --radius: 22px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -4rem;
+      z-index: 10;
+      padding: .7rem 1rem;
+      color: var(--navy);
+      background: var(--lime);
+      font-weight: 800;
+    }
+    .skip-link:focus { top: 1rem; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .site-header { background: var(--white); border-bottom: 1px solid rgba(20, 34, 54, .08); }
+    .header-inner {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 800;
+      letter-spacing: .015em;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      color: var(--navy);
+      background: var(--lime);
+      border-radius: 12px 12px 12px 4px;
+      font-size: .78rem;
+      letter-spacing: .04em;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(14px, 2.5vw, 30px);
+      flex-wrap: wrap;
+    }
+    .nav a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: .91rem;
+      font-weight: 650;
+    }
+    .nav a:hover { color: var(--blue); }
+    .nav .nav-cta {
+      padding: .6rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+    }
+    .nav .nav-cta:hover { border-color: var(--blue); color: var(--blue); }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: #f5f8fc;
+      background:
+        radial-gradient(circle at 78% 24%, rgba(56, 88, 244, .25), transparent 28rem),
+        linear-gradient(125deg, var(--navy), #13263a 68%, #1d2f44);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .14;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(203, 221, 241, .18) 1px, transparent 1px), linear-gradient(90deg, rgba(203, 221, 241, .18) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(90deg, black, transparent 78%);
+    }
+    .hero-inner {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(330px, .92fr);
+      gap: clamp(32px, 6vw, 78px);
+      align-items: center;
+      padding: clamp(66px, 9vw, 116px) 0 58px;
+    }
+    .eyebrow, .section-kicker, .project-kicker {
+      margin: 0 0 14px;
+      color: var(--blue);
+      font-size: .76rem;
+      font-weight: 850;
+      letter-spacing: .13em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+    .hero .eyebrow { color: var(--lime); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 720px;
+      margin-bottom: 22px;
+      color: #fbfdff;
+      font-size: clamp(3rem, 6.1vw, 5.65rem);
+      font-weight: 760;
+      letter-spacing: -.065em;
+      line-height: .99;
+    }
+    h1 span { color: var(--lime); }
+    .hero-lede {
+      max-width: 620px;
+      margin-bottom: 28px;
+      color: #c8d5e2;
+      font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+      line-height: 1.7;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: .75rem 1.15rem;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--navy);
+      text-decoration: none;
+      font-size: .93rem;
+      font-weight: 800;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: #e4ff85; }
+    .button-quiet {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: .7rem .4rem;
+      color: #f5f8fc;
+      text-decoration: none;
+      font-weight: 750;
+    }
+    .button-quiet:hover { color: var(--lime); }
+    .hero-note { margin: 24px 0 0; color: #aebdcb; font-size: .89rem; }
+    .hero-art {
+      position: relative;
+      min-height: 365px;
+      padding: 22px;
+      border: 1px solid rgba(220, 236, 249, .2);
+      border-radius: 28px;
+      background: rgba(8, 17, 29, .32);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .18);
+    }
+    .art-topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #b8c8d8; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; }
+    .art-id { color: var(--lime); font-weight: 800; }
+    .hero-art svg { display: block; width: 100%; height: auto; margin-top: 12px; }
+    .hero-art .art-caption { margin: 8px 0 0; color: #9fafc0; font-size: .78rem; }
+    .hero-stats {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 21px 0 24px;
+      border-top: 1px solid rgba(220, 236, 249, .18);
+    }
+    .hero-stat { padding: 0 20px; border-right: 1px solid rgba(220, 236, 249, .18); }
+    .hero-stat:first-child { padding-left: 0; }
+    .hero-stat:last-child { border-right: 0; }
+    .hero-stat strong { display: block; color: var(--lime); font-size: 1.2rem; line-height: 1.3; }
+    .hero-stat span { color: #adbdcc; font-size: .78rem; }
+    .section { padding: clamp(64px, 8vw, 100px) 0; }
+    .section-white { background: var(--white); }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 34px;
+    }
+    .section-head h2, .section-title {
+      margin-bottom: 0;
+      color: var(--ink);
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      font-weight: 760;
+      letter-spacing: -.055em;
+      line-height: 1.05;
+    }
+    .section-intro { max-width: 540px; margin: 10px 0 0; color: var(--muted); }
+    .micro-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 15px;
+      color: var(--blue);
+      font-size: .77rem;
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .micro-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(270px, .95fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .overview-copy { max-width: 680px; color: var(--ink-soft); }
+    .overview-copy p { margin-bottom: 17px; }
+    .role-box {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fafb;
+    }
+    .role-box h3 { margin: 0 0 13px; font-size: 1.02rem; letter-spacing: -.02em; }
+    .role-box ul, .clean-list { margin: 0; padding-left: 1.15rem; color: var(--ink-soft); }
+    .role-box li, .clean-list li { margin: .4rem 0; }
+    .project-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 28px; }
+    .gallery-card { overflow: hidden; margin: 0; border: 1px solid var(--line); border-radius: 18px; background: #f7f9fb; }
+    .gallery-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #e4eaf0; }
+    .gallery-card .gallery-whole { object-fit: contain; }
+    .gallery-card figcaption { padding: 11px 14px 13px; color: var(--muted); font-size: .84rem; line-height: 1.4; }
+    .demo-feature { display: grid; grid-template-columns: minmax(190px, .65fr) 1fr; align-items: center; gap: 28px; margin-top: 20px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--white); }
+    .demo-feature video { display: block; width: 100%; max-width: 300px; max-height: 440px; margin: 0 auto; border-radius: 14px; background: var(--navy); }
+    .demo-feature h3 { margin: 0 0 8px; color: var(--ink); font-size: 1.25rem; }
+    .demo-feature p { margin: 0; color: var(--muted); }
+    .demo-feature .demo-meta { margin-top: 12px; color: var(--ink-soft); font-size: .84rem; }
+    .architecture {
+      overflow: hidden;
+      padding: clamp(20px, 3vw, 34px);
+      border-radius: 26px;
+      color: #f2f7fb;
+      background: var(--navy);
+    }
+    .architecture-head { display: flex; align-items: start; justify-content: space-between; gap: 22px; margin-bottom: 22px; }
+    .architecture h3 { margin: 0; color: #f7fbff; font-size: clamp(1.25rem, 2vw, 1.7rem); letter-spacing: -.035em; }
+    .architecture .section-kicker { margin-bottom: 8px; color: var(--lime); }
+    .architecture .diagram-note { max-width: 305px; margin: 0; color: #9fb1c4; font-size: .82rem; }
+    .arch-svg { display: block; width: 100%; min-width: 680px; }
+    .diagram-scroll { overflow-x: auto; }
+    .arch-svg .node { fill: #1b3046; stroke: #59718b; stroke-width: 1.5; }
+    .arch-svg .node-main { fill: #2944ba; stroke: #8ba0ff; stroke-width: 1.5; }
+    .arch-svg .node-highlight { fill: #c9ea58; stroke: #eaff9f; stroke-width: 1.5; }
+    .arch-svg .node-title { fill: #f5f8fc; font-size: 16px; font-weight: 800; }
+    .arch-svg .node-sub { fill: #b7c8d8; font-size: 12px; }
+    .arch-svg .node-dark { fill: #142236; font-size: 14px; font-weight: 850; }
+    .arch-svg .wire { fill: none; stroke: #89a5c1; stroke-width: 2.5; }
+    .arch-svg .wire-blue { fill: none; stroke: #8097ff; stroke-width: 2.5; }
+    .arch-svg .wire-lidar { fill: none; stroke: var(--coral); stroke-width: 2.5; stroke-dasharray: 8 8; }
+    .arch-svg .wire-label { fill: #aebfd0; font-size: 11px; font-weight: 700; }
+    .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 15px; color: #c0cfdd; font-size: .8rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .legend i { display: inline-block; width: 22px; border-top: 2px solid #89a5c1; }
+    .legend .dashed { border-top-style: dashed; border-color: var(--coral); }
+    .diagram-caveat { margin: 16px 0 0; padding: 12px 14px; border-left: 3px solid var(--coral); color: #c1cfdb; background: rgba(255, 255, 255, .04); font-size: .82rem; }
+    .iteration-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .iteration-card { overflow: hidden; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .iteration-card-v2 { border-color: #b8c4ff; background: linear-gradient(145deg, #f8f9ff, #fff); }
+    .iteration-card h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; font-size: 1.25rem; letter-spacing: -.035em; }
+    .iteration-card p { margin: 0; color: var(--muted); font-size: .94rem; }
+    .iteration-tag { padding: 4px 9px; border-radius: 999px; background: #edf2f6; color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .iteration-card-v2 .iteration-tag { color: #3046bc; background: var(--blue-light); }
+    .chassis-svg { display: block; width: 100%; height: 172px; margin: 12px 0 16px; }
+    .chassis-svg .frame { fill: none; stroke: #7890a7; stroke-width: 3; stroke-linejoin: round; }
+    .chassis-svg .part { fill: #e7edf2; stroke: #8498ab; stroke-width: 1.5; }
+    .chassis-svg .motor { fill: #ffd6cb; stroke: #e98770; stroke-width: 1.5; }
+    .chassis-svg .compute { fill: #cdd5ff; stroke: #5971eb; stroke-width: 1.5; }
+    .chassis-svg .wheel { fill: #25374b; }
+    .chassis-svg text { fill: #5e7083; font-size: 10px; font-family: inherit; font-weight: 750; }
+    .tradeoff {
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      gap: 30px;
+      align-items: start;
+      margin-top: 28px;
+      padding: 28px;
+      border-radius: var(--radius);
+      background: #eef2f6;
+    }
+    .tradeoff h3 { margin: 0; font-size: 1.2rem; letter-spacing: -.03em; }
+    .tradeoff p { margin: 8px 0 0; color: var(--muted); }
+    .tradeoff-list { display: grid; gap: 12px; }
+    .tradeoff-row { display: grid; grid-template-columns: 24px 1fr; gap: 10px; color: var(--ink-soft); font-size: .94rem; }
+    .tradeoff-row b { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 8px; background: var(--white); color: var(--blue); font-size: .77rem; }
+    .subsection { margin-top: clamp(48px, 6vw, 72px); }
+    .subsection-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .subsection-head h3 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -.045em; line-height: 1.08; }
+    .subsection-head p { max-width: 470px; margin: 0; color: var(--muted); font-size: .92rem; }
+    .parts-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .part-card { min-width: 0; padding: 18px 16px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); }
+    .part-card svg { display: block; width: 100%; height: 93px; margin-bottom: 15px; }
+    .part-card h4 { margin: 0 0 5px; font-size: .94rem; letter-spacing: -.02em; }
+    .part-card p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .part-sketch { fill: none; stroke: #4058dd; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .part-fill { fill: #e7ebff; stroke: #4058dd; stroke-width: 2; }
+    .illustration-note { margin: 12px 0 0; color: var(--muted); font-size: .78rem; }
+    .process-band { margin-top: 24px; padding: 20px 22px; border-radius: 18px; color: #33485d; background: #e9f5f0; }
+    .process-band strong { color: #183d37; }
+    .process-band p { margin: 4px 0 0; font-size: .9rem; }
+    .embedded-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .65fr); gap: 24px; }
+    .embedded-panel { padding: 26px; border-radius: var(--radius); background: #f3f6fa; }
+    .embedded-panel h3 { margin: 0 0 14px; font-size: 1.16rem; letter-spacing: -.025em; }
+    .component-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .component-list li { padding: 10px 12px; border: 1px solid #dce4eb; border-radius: 12px; background: #fff; color: var(--ink-soft); font-size: .86rem; }
+    .component-list strong { display: block; color: var(--ink); font-size: .82rem; }
+    .milestone {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+      padding: 26px;
+      border-radius: var(--radius);
+      color: #f4f8fc;
+      background: var(--blue);
+    }
+    .milestone .section-kicker { color: var(--lime); }
+    .milestone h3 { margin: 0 0 12px; color: #fff; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.04em; line-height: 1.12; }
+    .milestone p { color: #e0e6ff; }
+    .milestone-date { margin-top: 16px; color: var(--lime); font-size: .81rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .software-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 34px; align-items: center; }
+    .software-copy { color: var(--ink-soft); }
+    .software-copy p:last-child { margin-bottom: 0; }
+    .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: stretch; }
+    .flow-step { position: relative; min-height: 146px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+    .flow-step:not(:last-child)::after { content: "›"; position: absolute; z-index: 1; right: -12px; top: 50%; display: grid; place-items: center; width: 24px; height: 24px; transform: translateY(-50%); border-radius: 50%; color: #fff; background: var(--blue); font-size: 1.2rem; font-weight: 800; }
+    .flow-num { display: block; margin-bottom: 22px; color: var(--blue); font-size: .75rem; font-weight: 900; letter-spacing: .1em; }
+    .flow-step strong { display: block; color: var(--ink); font-size: .95rem; line-height: 1.3; }
+    .flow-step span:last-child { display: block; margin-top: 7px; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+    .validation-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+    .validation-card { padding: 20px; border-radius: 17px; background: #eaf0f5; }
+    .validation-card .label { display: block; margin-bottom: 10px; color: var(--blue); font-size: .72rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .validation-card strong { display: block; margin-bottom: 6px; font-size: 1rem; }
+    .validation-card p { margin: 0; color: var(--muted); font-size: .87rem; }
+    .timeline { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 26px; }
+    .timeline-item { position: relative; padding-top: 20px; border-top: 2px solid #b6c2ce; }
+    .timeline-item::before { content: ""; position: absolute; left: 0; top: -6px; width: 10px; height: 10px; border: 2px solid var(--paper); border-radius: 50%; background: var(--blue); }
+    .timeline-item time { display: block; margin-bottom: 7px; color: var(--blue); font-size: .75rem; font-weight: 850; }
+    .timeline-item span { display: block; color: var(--ink-soft); font-size: .81rem; line-height: 1.45; }
+    .other-projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .other-card { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 328px; padding: 28px; border-radius: 22px; color: #f3f7fb; background: var(--navy); }
+    .other-card:nth-child(2) { color: var(--ink); background: #e9f0f7; }
+    .other-card .project-kicker { color: var(--lime); }
+    .other-card:nth-child(2) .project-kicker { color: var(--blue); }
+    .other-card h3 { max-width: 420px; margin: 0 0 12px; font-size: clamp(1.55rem, 2.5vw, 2.15rem); letter-spacing: -.045em; line-height: 1.08; }
+    .other-card p { max-width: 520px; margin: 0 0 17px; color: #b9c8d6; font-size: .95rem; }
+    .other-card:nth-child(2) p { color: #52667b; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; }
+    .tag { padding: 5px 9px; border: 1px solid rgba(220, 236, 249, .2); border-radius: 999px; color: #d5e0eb; font-size: .72rem; font-weight: 750; }
+    .other-card:nth-child(2) .tag { border-color: #ccd7e0; color: #344a5f; }
+    .mini-art { position: absolute; right: 22px; top: 22px; width: 105px; height: 105px; opacity: .92; }
+    .mini-art circle, .mini-art rect, .mini-art path, .mini-art line { vector-effect: non-scaling-stroke; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .about-card { padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .about-card h3 { margin: 0 0 17px; font-size: 1.25rem; letter-spacing: -.03em; }
+    .about-row { display: grid; grid-template-columns: 102px 1fr; gap: 14px; padding: 13px 0; border-top: 1px solid #e7edf1; }
+    .about-row:first-of-type { border-top: 0; padding-top: 0; }
+    .about-row strong { font-size: .88rem; }
+    .about-row p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .toolkit { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .toolkit-group { padding: 20px; border: 1px solid var(--line); border-radius: 17px; background: #fff; }
+    .toolkit-group h3 { margin: 0 0 11px; color: var(--blue); font-size: .78rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .toolkit-group p { margin: 0; color: var(--ink-soft); font-size: .88rem; }
+    .contact {
+      overflow: hidden;
+      position: relative;
+      padding: clamp(36px, 6vw, 66px);
+      border-radius: 28px;
+      color: #f5f8fc;
+      background: var(--navy);
+    }
+    .contact::after {
+      content: "";
+      position: absolute;
+      right: -72px;
+      bottom: -155px;
+      width: 350px;
+      height: 350px;
+      border: 1px solid rgba(217, 247, 108, .25);
+      border-radius: 50%;
+      box-shadow: 0 0 0 28px rgba(217,247,108,.035), 0 0 0 58px rgba(217,247,108,.025);
+      pointer-events: none;
+    }
+    .contact-inner { position: relative; z-index: 1; max-width: 710px; }
+    .contact h2 { margin: 0 0 14px; font-size: clamp(2.2rem, 5vw, 4rem); letter-spacing: -.06em; line-height: 1; }
+    .contact p { max-width: 570px; margin-bottom: 24px; color: #bfccda; }
+    .contact-link { color: var(--lime); font-size: 1.05rem; font-weight: 800; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+    .contact-link:hover { color: #efffb0; }
+    .footer { padding: 28px 0 38px; color: var(--muted); font-size: .82rem; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .footer a { color: var(--ink-soft); font-weight: 750; text-decoration: none; }
+    .footer a:hover { color: var(--blue); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-art { max-width: 650px; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
+      .hero-stat:nth-child(2) { border-right: 0; }
+      .hero-stat:nth-child(3) { padding-left: 0; }
+      .overview-grid, .embedded-grid, .software-grid { grid-template-columns: 1fr; }
+      .parts-grid { grid-template-columns: repeat(3, 1fr); }
+      .timeline { grid-template-columns: repeat(4, 1fr); row-gap: 18px; }
+      .toolkit { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 28px, 1160px); }
+      .header-inner { align-items: flex-start; flex-direction: column; padding: 14px 0; gap: 12px; }
+      .nav { justify-content: flex-start; gap: 11px 17px; }
+      .nav a { font-size: .83rem; }
+      .nav .nav-cta { padding: .4rem .7rem; }
+      .hero-inner { padding-top: 56px; }
+      h1 { font-size: clamp(2.7rem, 14vw, 4.1rem); }
+      .hero-art { min-height: auto; padding: 16px; }
+      .hero-stats { padding-top: 18px; }
+      .hero-stat { padding: 0 12px; }
+      .section-head, .subsection-head { align-items: flex-start; flex-direction: column; }
+      .iteration-grid, .other-projects, .about-grid { grid-template-columns: 1fr; }
+      .project-gallery { grid-template-columns: 1fr; }
+      .demo-feature { grid-template-columns: 1fr; gap: 18px; padding: 18px; }
+      .tradeoff { grid-template-columns: 1fr; padding: 22px; }
+      .parts-grid { grid-template-columns: repeat(2, 1fr); }
+      .component-list { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-step { min-height: 100px; }
+      .flow-step:not(:last-child)::after { right: 16px; top: auto; bottom: -17px; transform: rotate(90deg); }
+      .validation-grid { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+      .about-row { grid-template-columns: 86px 1fr; }
+      .toolkit { grid-template-columns: 1fr; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Santosh Nagaprasanna, home">
+        <span class="brand-mark" aria-hidden="true">SN</span>
+        <span>Santosh Nagaprasanna</span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="projects.html" aria-current="page">Projects</a>
+        <a href="about.html">About</a>
+        <a class="nav-cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <div class="page-subnav"><div class="wrap"><nav class="project-tabs" aria-label="Project pages"><a href="rc-vehicle.html" aria-current="page">Autonomous RC vehicle</a><a href="purdue-electric-racing.html">Vehicle interface board</a><a href="custom-drone.html">Custom drone</a><a href="cricket-predictor.html">Cricket predictor</a></nav></div></div>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div class="hero-inner">
+          <div>
+            <p class="eyebrow">Team robotics project · December 2025 to June 2026</p>
+            <h1>Autonomous RC vehicle, from chassis redesign to <span>track navigation.</span></h1>
+            <p class="hero-lede">As part of a three-person team, I helped build a small autonomous RC car around a Raspberry Pi, camera, LiDAR sensor, motor-control electronics, and custom 3D-printed parts.</p>
+            <div class="hero-actions">
+              <a class="button" href="#rc-vehicle">Explore the build and system design</a>
+              <a class="button-quiet" href="projects.html">More project pages</a>
+            </div>
+            <p class="hero-note">Team of three · Two major chassis iterations · Manual RC and autonomous demonstrations</p>
+          </div>
+          <div class="hero-art">
+            <div class="art-topline"><span>Vehicle system</span><span class="art-id">01 / 04</span></div>
+            <svg viewBox="0 0 560 335" role="img" aria-labelledby="hero-svg-title hero-svg-desc">
+              <title id="hero-svg-title">Illustrative autonomous vehicle system diagram</title>
+              <desc id="hero-svg-desc">Camera and explored LiDAR sensing connect to a Raspberry Pi, which coordinates a servo controller and motor controller.</desc>
+              <defs>
+                <linearGradient id="heroGlow" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stop-color="#d9f76c" stop-opacity=".95"/>
+                  <stop offset="1" stop-color="#3858f4" stop-opacity=".45"/>
+                </linearGradient>
+              </defs>
+              <path d="M67 160 H190 M370 160 H468 M280 92 V55 M280 228 V274" fill="none" stroke="#8498ad" stroke-width="2"/>
+              <path d="M67 229 H180 Q210 229 222 198" fill="none" stroke="#ff896f" stroke-width="2" stroke-dasharray="7 8"/>
+              <rect x="22" y="127" width="92" height="65" rx="12" fill="#1b3046" stroke="#7188a0"/>
+              <circle cx="67" cy="158" r="15" fill="#c9d7e3"/>
+              <circle cx="67" cy="158" r="7" fill="#3858f4"/>
+              <text x="67" y="215" text-anchor="middle" fill="#c6d4e1" font-size="11" font-weight="700">CAMERA</text>
+              <rect x="20" y="214" width="94" height="48" rx="11" fill="#1b3046" stroke="#ff896f" stroke-dasharray="5 5"/>
+              <text x="67" y="235" text-anchor="middle" fill="#f6c4b9" font-size="10" font-weight="800">RPLIDAR C1</text>
+              <text x="67" y="250" text-anchor="middle" fill="#acbdcd" font-size="9">explored sensing</text>
+              <rect x="190" y="92" width="180" height="136" rx="18" fill="#2944ba" stroke="#8599ff" stroke-width="1.5"/>
+              <rect x="221" y="121" width="118" height="76" rx="9" fill="url(#heroGlow)" opacity=".95"/>
+              <path d="M236 140h24m16 0h30m-70 18h20m16 0h36m-72 18h35m17 0h20" stroke="#17283b" stroke-width="3" stroke-linecap="round"/>
+              <text x="280" y="108" text-anchor="middle" fill="#dfe6ff" font-size="10" font-weight="800" letter-spacing="2">ONBOARD COMPUTE</text>
+              <text x="280" y="215" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">Raspberry Pi 4</text>
+              <rect x="445" y="107" width="95" height="48" rx="10" fill="#1b3046" stroke="#7b92a8"/>
+              <text x="492" y="128" text-anchor="middle" fill="#f5f8fc" font-size="11" font-weight="800">PCA9685</text>
+              <text x="492" y="143" text-anchor="middle" fill="#aebfd0" font-size="9">servo control</text>
+              <rect x="445" y="177" width="95" height="48" rx="10" fill="#1b3046" stroke="#7b92a8"/>
+              <text x="492" y="198" text-anchor="middle" fill="#f5f8fc" font-size="11" font-weight="800">ESC</text>
+              <text x="492" y="213" text-anchor="middle" fill="#aebfd0" font-size="9">motor control</text>
+              <path d="M492 155v22" stroke="#8498ad" stroke-width="2"/>
+              <text x="492" y="255" text-anchor="middle" fill="#c6d4e1" font-size="10">STEERING + DRIVE</text>
+              <path d="M280 274v24h211v-73" fill="none" stroke="#d9f76c" stroke-width="2" opacity=".65"/>
+              <circle cx="280" cy="274" r="4" fill="#d9f76c"/>
+              <circle cx="491" cy="225" r="4" fill="#d9f76c"/>
+            </svg>
+            <p class="art-caption">System sketch for the autonomous RC vehicle. Connections are simplified and not to scale.</p>
+          </div>
+        </div>
+        <div class="hero-stats" aria-label="Autonomous RC vehicle project summary">
+          <div class="hero-stat"><strong>2</strong><span>major chassis iterations</span></div>
+          <div class="hero-stat"><strong>5</strong><span>custom part designs</span></div>
+          <div class="hero-stat"><strong>6 months</strong><span>project development</span></div>
+          <div class="hero-stat"><strong>2 modes</strong><span>manual and autonomous demonstration</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="work">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="micro-label">01 / Engineering project</p>
+            <h2 id="rc-vehicle">Autonomous RC Vehicle</h2>
+          </div>
+          <p class="section-intro">A six-month team project spanning mechanical redesign, embedded hardware, sensor integration, and camera-based autonomous driving.</p>
+        </div>
+        <div class="overview-grid">
+          <div class="overview-copy">
+            <p>As part of a three-person engineering team, I helped design, fabricate, assemble, and program a small autonomous RC vehicle. We built around a Raspberry Pi 4, camera, LiDAR, motor-control electronics, and custom 3D-printed components.</p>
+            <p>The work moved through two major chassis designs. The first exposed packaging and access constraints during integration. The second made more room for the electronics and improved access for wiring and maintenance.</p>
+            <p>Our objective was to support both manual and autonomous operation while learning how mechanical decisions affect handling, component placement, and navigation.</p>
+          </div>
+          <aside class="role-box">
+            <h3>My contributions</h3>
+            <ul>
+              <li>Researched, selected, and procured components.</li>
+              <li>Evaluated chassis layouts and developed the redesign.</li>
+              <li>Modeled and 3D-printed custom mounts and interfaces.</li>
+              <li>Configured the Raspberry Pi and integrated camera, LiDAR, and actuation hardware.</li>
+              <li>Organized wiring, calibrated steering and throttle, and developed autonomous-driving software.</li>
+            </ul>
+          </aside>
+        </div>
+        <div class="project-gallery" aria-label="Autonomous RC vehicle project photos">
+          <figure class="gallery-card">
+            <img class="gallery-whole" src="assets/vehicle-platform.jpg" alt="Top view of the RC vehicle platform with the Raspberry Pi and wiring installed" loading="lazy">
+            <figcaption>Vehicle platform and onboard electronics during integration.</figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <img src="assets/pi-control-integration.png" alt="Close view of the Raspberry Pi and servo-control electronics mounted on the vehicle" loading="lazy">
+            <figcaption>Raspberry Pi, servo-control board, and camera cable.</figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <img src="assets/chassis-drive-integration.png" alt="RC chassis and drive components during system integration" loading="lazy">
+            <figcaption>Chassis, drivetrain, and wiring during integration.</figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <img src="assets/lidar-pi-mount-cad.png" alt="CAD view of a mounting design for the Raspberry Pi and LiDAR" loading="lazy">
+            <figcaption>CAD view of the Raspberry Pi and LiDAR mounting surface.</figcaption>
+          </figure>
+        </div>
+        <div class="demo-feature">
+          <video controls playsinline preload="metadata" aria-label="Short video of the autonomous RC vehicle on its taped test course">
+            <source src="assets/autonomous-track-demo.mp4" type="video/mp4">
+            Your browser does not support embedded video. You can open the video file directly.
+          </video>
+          <div>
+            <p class="section-kicker">Project footage</p>
+            <h3>Vehicle on the taped test course</h3>
+            <p>A short clip from the project demonstration. Autonomous track navigation was demonstrated as the final system milestone.</p>
+            <p class="demo-meta">7-second video · no audio</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="architecture-title">
+      <div class="wrap">
+        <div class="architecture">
+          <div class="architecture-head">
+            <div>
+              <p class="section-kicker">System architecture</p>
+              <h3 id="architecture-title">From camera input to steering and throttle</h3>
+            </div>
+            <p class="diagram-note">Functional system sketch reconstructed from project documentation. Signal flow is simplified.</p>
+          </div>
+          <div class="diagram-scroll" role="region" aria-label="Scrollable system architecture diagram" tabindex="0">
+            <svg class="arch-svg" viewBox="0 0 1000 320" role="img" aria-labelledby="arch-title arch-desc">
+              <title id="arch-title">Autonomous RC vehicle system architecture</title>
+              <desc id="arch-desc">The camera sends images to the Raspberry Pi and DonkeyCar software. Control outputs pass to the PCA9685 servo board and ESC. The dashed LiDAR path indicates sensing explored during development, not a confirmed final model input.</desc>
+              <defs>
+                <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#89a5c1"/></marker>
+                <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#8097ff"/></marker>
+                <marker id="arrowCoral" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#ff896f"/></marker>
+              </defs>
+              <rect class="node" x="18" y="90" width="142" height="86" rx="14"/>
+              <text class="node-title" x="89" y="124" text-anchor="middle">Pi Camera</text>
+              <text class="node-sub" x="89" y="148" text-anchor="middle">image input</text>
+              <rect class="node" x="18" y="214" width="142" height="72" rx="14"/>
+              <text class="node-title" x="89" y="243" text-anchor="middle">RPLIDAR C1</text>
+              <text class="node-sub" x="89" y="266" text-anchor="middle">360-degree scan</text>
+              <rect class="node-main" x="255" y="80" width="210" height="115" rx="16"/>
+              <text class="node-title" x="360" y="113" text-anchor="middle">Raspberry Pi 4</text>
+              <text class="node-sub" x="360" y="137" text-anchor="middle">Python + DonkeyCar</text>
+              <text class="node-sub" x="360" y="160" text-anchor="middle">onboard computing</text>
+              <rect class="node" x="540" y="80" width="172" height="115" rx="16"/>
+              <text class="node-title" x="626" y="115" text-anchor="middle">Control output</text>
+              <text class="node-sub" x="626" y="141" text-anchor="middle">steering + throttle</text>
+              <text class="node-sub" x="626" y="163" text-anchor="middle">commands</text>
+              <rect class="node-highlight" x="790" y="25" width="190" height="82" rx="14"/>
+              <text class="node-dark" x="885" y="57" text-anchor="middle">PCA9685</text>
+              <text x="885" y="80" text-anchor="middle" fill="#33431b" font-size="12">steering servo</text>
+              <rect class="node-highlight" x="790" y="140" width="190" height="82" rx="14"/>
+              <text class="node-dark" x="885" y="172" text-anchor="middle">ESC</text>
+              <text x="885" y="195" text-anchor="middle" fill="#33431b" font-size="12">drive motor</text>
+              <path class="wire" d="M160 132H255" marker-end="url(#arrow)"/>
+              <path class="wire-blue" d="M465 137H540" marker-end="url(#arrowBlue)"/>
+              <path class="wire-blue" d="M712 117H752V66H790" marker-end="url(#arrowBlue)"/>
+              <path class="wire-blue" d="M752 117V181H790" marker-end="url(#arrowBlue)"/>
+              <path class="wire-lidar" d="M160 250H208V180H255" marker-end="url(#arrowCoral)"/>
+              <text class="wire-label" x="198" y="120" text-anchor="middle">image</text>
+              <text class="wire-label" x="502" y="126" text-anchor="middle">inference</text>
+              <text class="wire-label" x="734" y="48" text-anchor="middle">PWM</text>
+              <text class="wire-label" x="734" y="208" text-anchor="middle">motor signal</text>
+              <text x="500" y="270" text-anchor="middle" fill="#f6b9ad" font-size="12" font-weight="750">Dashed LiDAR path: sensing explored; final model input not verified</text>
+              <text x="500" y="301" text-anchor="middle" fill="#92a7bc" font-size="11">Power connections are omitted from this simplified diagram.</text>
+            </svg>
+          </div>
+          <div class="legend" aria-label="Diagram legend">
+            <span><i></i> documented signal path</span>
+            <span><i class="dashed"></i> development exploration, final use unverified</span>
+          </div>
+          <p class="diagram-caveat">The final autonomous driving model used camera input. LiDAR setup and communication were explored, but its connection to the final model is not established in the available project documentation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="process">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="micro-label">02 / Design iteration</p>
+            <h2>Two chassis. One better fit.</h2>
+          </div>
+          <p class="section-intro">The chassis redesign followed integration evidence: clearances, wiring access, component mounting, and maintainability.</p>
+        </div>
+        <div class="iteration-grid">
+          <article class="iteration-card">
+            <h3>Chassis V1 <span class="iteration-tag">First prototype</span></h3>
+            <svg class="chassis-svg" viewBox="0 0 520 180" role="img" aria-label="Illustrative top-down diagram of the first chassis with crowded component placement">
+              <rect class="wheel" x="58" y="21" width="31" height="55" rx="10"/><rect class="wheel" x="58" y="104" width="31" height="55" rx="10"/>
+              <rect class="wheel" x="430" y="21" width="31" height="55" rx="10"/><rect class="wheel" x="430" y="104" width="31" height="55" rx="10"/>
+              <path class="frame" d="M90 35H426V145H90Z"/>
+              <rect class="motor" x="109" y="62" width="82" height="57" rx="9"/>
+              <rect class="compute" x="191" y="51" width="122" height="70" rx="8"/>
+              <rect class="part" x="298" y="61" width="104" height="57" rx="8"/>
+              <path d="M189 43L317 133M312 41L202 132" stroke="#ff896f" stroke-width="3" stroke-dasharray="5 5"/>
+              <text x="150" y="96" text-anchor="middle">DRIVE</text>
+              <text x="252" y="91" text-anchor="middle">PI + WIRING</text>
+              <text x="350" y="95" text-anchor="middle">BATTERY</text>
+              <text x="258" y="169" text-anchor="middle">Concept diagram, not to scale</text>
+            </svg>
+            <p>The original layout became restrictive as the Raspberry Pi, LiDAR, battery, wiring, and drivetrain came together. Access and component clearance were difficult to maintain.</p>
+          </article>
+          <article class="iteration-card iteration-card-v2">
+            <h3>Chassis V2 <span class="iteration-tag">Redesigned layout</span></h3>
+            <svg class="chassis-svg" viewBox="0 0 520 180" role="img" aria-label="Illustrative top-down diagram of a revised chassis layout with more space between components">
+              <rect class="wheel" x="48" y="18" width="31" height="55" rx="10"/><rect class="wheel" x="48" y="107" width="31" height="55" rx="10"/>
+              <rect class="wheel" x="442" y="18" width="31" height="55" rx="10"/><rect class="wheel" x="442" y="107" width="31" height="55" rx="10"/>
+              <path class="frame" d="M80 29H439V151H80Z"/>
+              <rect class="motor" x="102" y="69" width="72" height="48" rx="9"/>
+              <rect class="compute" x="211" y="44" width="92" height="54" rx="8"/>
+              <rect class="part" x="211" y="108" width="92" height="27" rx="7"/>
+              <rect class="part" x="339" y="56" width="76" height="64" rx="8"/>
+              <path d="M175 92H202M303 71H330M303 122H330" stroke="#3858f4" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="189" cy="92" r="4" fill="#3858f4"/><circle cx="319" cy="71" r="4" fill="#3858f4"/><circle cx="319" cy="122" r="4" fill="#3858f4"/>
+              <text x="138" y="99" text-anchor="middle">MOTOR</text>
+              <text x="257" y="68" text-anchor="middle">COMPUTE</text>
+              <text x="257" y="128" text-anchor="middle">CONTROL</text>
+              <text x="377" y="92" text-anchor="middle">BATTERY</text>
+              <text x="260" y="169" text-anchor="middle">Concept diagram, not to scale</text>
+            </svg>
+            <p>The second design prioritized clearance, mounting room, balance, cable routing, and access. Custom interfaces helped reuse components from the first prototype.</p>
+          </article>
+        </div>
+        <div class="tradeoff">
+          <div>
+            <p class="section-kicker">Engineering decision</p>
+            <h3>Redesign the package, not just the individual mounts.</h3>
+            <p>Small fixes could address individual interferences, but the overall V1 layout remained restrictive.</p>
+          </div>
+          <div class="tradeoff-list">
+            <div class="tradeoff-row"><b>1</b><span>V1 mounting holes were enlarged to align the motor housing and keep assembly moving.</span></div>
+            <div class="tradeoff-row"><b>2</b><span>Electronics packaging exposed limited space, wiring access, and serviceability.</span></div>
+            <div class="tradeoff-row"><b>3</b><span>V2 reorganized component placement and used custom mounts, spacers, and a mounting platform.</span></div>
+            <div class="tradeoff-row"><b>4</b><span>A collision during testing exposed structural and component-retention limits for future improvement.</span></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-head">
+            <div>
+              <p class="micro-label">03 / CAD + manufacturing</p>
+              <h3>Small parts made the integration possible.</h3>
+            </div>
+            <p>I modeled and fabricated interfaces for existing hardware, then checked fit through physical assembly and testing.</p>
+          </div>
+          <div class="parts-grid">
+            <article class="part-card">
+              <svg viewBox="0 0 120 90" aria-hidden="true"><path class="part-sketch" d="M26 69V27h21v20h48v22H26Z"/><circle class="part-fill" cx="37" cy="37" r="4"/><circle class="part-fill" cx="82" cy="58" r="4"/></svg>
+              <h4>Initial motor mount</h4><p>Secured the drive motor to the first chassis.</p>
+            </article>
+            <article class="part-card">
+              <svg viewBox="0 0 120 90" aria-hidden="true"><path class="part-sketch" d="M25 63h70M35 63V37h50v26"/><circle class="part-fill" cx="60" cy="50" r="13"/><circle cx="60" cy="50" r="4" fill="#4058dd"/></svg>
+              <h4>Driveshaft support</h4><p>Supported shaft placement and drivetrain alignment.</p>
+            </article>
+            <article class="part-card">
+              <svg viewBox="0 0 120 90" aria-hidden="true"><rect class="part-fill" x="23" y="27" width="74" height="40" rx="6"/><circle class="part-sketch" cx="37" cy="40" r="4"/><circle class="part-sketch" cx="83" cy="54" r="4"/><path class="part-sketch" d="M38 40h36M46 54h36"/></svg>
+              <h4>Motor adapter</h4><p>Reused the original motor on the redesigned chassis.</p>
+            </article>
+            <article class="part-card">
+              <svg viewBox="0 0 120 90" aria-hidden="true"><circle class="part-fill" cx="60" cy="45" r="28"/><circle cx="60" cy="45" r="13" fill="#fff" stroke="#4058dd" stroke-width="3"/><path class="part-sketch" d="M32 45h15m26 0h15"/></svg>
+              <h4>Wheel spacer</h4><p>Resolved wheel-clearance issues for free rotation.</p>
+            </article>
+            <article class="part-card">
+              <svg viewBox="0 0 120 90" aria-hidden="true"><path class="part-fill" d="M19 59h82l-8 10H27Z"/><rect class="part-fill" x="31" y="30" width="38" height="25" rx="4"/><circle class="part-fill" cx="82" cy="43" r="12"/><path class="part-sketch" d="M25 63v10m70-10v10"/></svg>
+              <h4>Electronics platform</h4><p>Mounted the Pi, camera, and servo-control board.</p>
+            </article>
+          </div>
+          <p class="illustration-note">These line drawings are illustrative and not to scale. The project gallery shows selected original build and CAD views.</p>
+          <div class="process-band">
+            <strong>Manufacturing methods</strong>
+            <p>3D printing · manual drilling · mounting-hole modifications · driveshaft fabrication · dimensional measurement · physical fit testing</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="embedded-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="micro-label">04 / Electrical + embedded systems</p>
+            <h2 id="embedded-title">Bring-up before autonomy.</h2>
+          </div>
+          <p class="section-intro">The vehicle had to work as a controllable hardware platform before autonomous software could be evaluated.</p>
+        </div>
+        <div class="embedded-grid">
+          <div class="embedded-panel">
+            <h3>Components and roles</h3>
+            <ul class="component-list">
+              <li><strong>Raspberry Pi 4 Model B</strong>Onboard computing</li>
+              <li><strong>Raspberry Pi Camera</strong>Computer vision input</li>
+              <li><strong>RPLIDAR C1</strong>360-degree scanning explored in development</li>
+              <li><strong>PCA9685 board</strong>PWM servo control</li>
+              <li><strong>ESC + drive motor</strong>Propulsion control</li>
+              <li><strong>Steering servo</strong>Steering actuation</li>
+              <li><strong>Battery + wiring</strong>Power and electrical integration</li>
+              <li><strong>Custom printed mounts</strong>Mechanical integration</li>
+            </ul>
+          </div>
+          <aside class="milestone">
+            <div>
+              <p class="section-kicker">Hardware milestone</p>
+              <h3>Manual RC operation established the base platform.</h3>
+              <p>After configuring the Pi, connecting the control hardware, and calibrating steering and motor outputs, the car operated in manual mode.</p>
+            </div>
+            <span class="milestone-date">April 2026</span>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" aria-labelledby="software-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="micro-label">05 / Autonomous software</p>
+            <h2 id="software-title">Camera data to control output.</h2>
+          </div>
+          <p class="section-intro">The autonomous stack was developed in Python with the DonkeyCar framework after manual control was working.</p>
+        </div>
+        <div class="software-grid">
+          <div class="software-copy">
+            <p>We collected driving data and trained a machine-learning model to generate vehicle-control commands from camera input. The Pi processed the images, and the control electronics translated steering and throttle outputs into motion.</p>
+            <p>Final system validation included an autonomous track-navigation demonstration. The project records do not establish a measured speed, lap time, or success rate, so those metrics are not listed here.</p>
+          </div>
+          <div class="flow" aria-label="Autonomous driving workflow">
+            <div class="flow-step"><span class="flow-num">STEP 01</span><strong>Collect driving data</strong><span>Camera input during manual driving</span></div>
+            <div class="flow-step"><span class="flow-num">STEP 02</span><strong>Train model</strong><span>Python and DonkeyCar workflow</span></div>
+            <div class="flow-step"><span class="flow-num">STEP 03</span><strong>Actuate vehicle</strong><span>Steering and throttle commands</span></div>
+          </div>
+        </div>
+        <div class="validation-grid">
+          <article class="validation-card"><span class="label">Validation</span><strong>Steering + motor calibration</strong><p>Calibrated control outputs enabled reliable manual RC operation.</p></article>
+          <article class="validation-card"><span class="label">Validation</span><strong>Autonomous track navigation</strong><p>Demonstrated with the camera-based driving workflow.</p></article>
+          <article class="validation-card"><span class="label">Learning</span><strong>Collision-informed redesign</strong><p>Testing exposed chassis and component-retention limits to address in future iterations.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="timeline-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="micro-label">06 / Engineering process</p>
+            <h2 id="timeline-title">From requirements to track run.</h2>
+          </div>
+          <p class="section-intro">A sequence of build, integration, troubleshooting, and validation work over six months.</p>
+        </div>
+        <div class="timeline" aria-label="Project timeline">
+          <div class="timeline-item"><time datetime="2026-01">Jan 2026</time><span>Research and requirements</span></div>
+          <div class="timeline-item"><time datetime="2026-02">Feb 2026</time><span>Concept selection and procurement</span></div>
+          <div class="timeline-item"><time datetime="2026-03">Mar 2026</time><span>V1 chassis fabrication</span></div>
+          <div class="timeline-item"><time datetime="2026-04">Mar-Apr 2026</time><span>Failure analysis and redesign</span></div>
+          <div class="timeline-item"><time datetime="2026-04">Apr 2026</time><span>Integration and calibration</span></div>
+          <div class="timeline-item"><time datetime="2026-05">May-Jun 2026</time><span>Autonomous software development</span></div>
+          <div class="timeline-item"><time datetime="2026-06">Jun 2026</time><span>System validation and demo</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="other-work">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="micro-label">07 / Other engineering work</p>
+            <h2>Hardware beyond the RC car.</h2>
+          </div>
+          <p class="section-intro">Current work extends into vehicle electronics and compact aerial robotics.</p>
+        </div>
+        <div class="other-projects">
+          <article class="other-card">
+            <svg class="mini-art" viewBox="0 0 120 120" role="img" aria-label="Illustrative microcontroller board">
+              <rect x="22" y="22" width="76" height="76" rx="13" fill="none" stroke="#d9f76c" stroke-width="2"/>
+              <rect x="42" y="42" width="36" height="36" rx="6" fill="#3858f4" stroke="#c5d0ff" stroke-width="2"/>
+              <path d="M12 40h10M12 60h10M12 80h10M98 40h10M98 60h10M98 80h10M40 12v10M60 12v10M80 12v10M40 98v10M60 98v10M80 98v10" stroke="#d9f76c" stroke-width="2"/>
+            </svg>
+            <p class="project-kicker">In progress · Purdue Electric Racing</p>
+            <h3>Vehicle interface board</h3>
+            <p>Designing electrical schematics for a custom interface board around an STM32G474, sensor inputs, signal conditioning, and fault detection.</p>
+            <div class="tag-row"><span class="tag">Altium Designer</span><span class="tag">STM32G474</span><span class="tag">CAN</span><span class="tag">Fault detection</span></div>
+          </article>
+          <article class="other-card">
+            <svg class="mini-art" viewBox="0 0 120 120" role="img" aria-label="Illustrative top view of a compact quadcopter">
+              <g fill="none" stroke="#3858f4" stroke-width="3">
+                <path d="M60 60L28 28M60 60L92 28M60 60L28 92M60 60L92 92"/>
+                <circle cx="24" cy="24" r="14"/><circle cx="96" cy="24" r="14"/><circle cx="24" cy="96" r="14"/><circle cx="96" cy="96" r="14"/>
+                <path d="M42 45h36v30H42z"/>
+              </g>
+              <rect x="49" y="51" width="22" height="18" rx="4" fill="#d9f76c" stroke="#3858f4" stroke-width="2"/>
+            </svg>
+            <p class="project-kicker">In progress · Independent project</p>
+            <h3>Custom 85 mm drone</h3>
+            <p>Developing a brushless micro-drone with a custom flight-controller PCB, separate ESC board, and a frame designed in Fusion.</p>
+            <div class="tag-row"><span class="tag">Flight controller</span><span class="tag">Altium</span><span class="tag">Autodesk Fusion</span><span class="tag">Betaflight</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="toolkit">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="micro-label">08 / Toolkit</p>
+            <h2>Tools I use in projects.</h2>
+          </div>
+          <p class="section-intro">A mix of electronics, fabrication, embedded computing, and software tools from my projects and experience.</p>
+        </div>
+        <div class="toolkit">
+          <div class="toolkit-group"><h3>Electronics + embedded</h3><p>Altium Designer, embedded systems, Raspberry Pi, sensor integration, CAN, SWD</p></div>
+          <div class="toolkit-group"><h3>CAD + fabrication</h3><p>Autodesk Fusion, PCB design, 3D printing, mechanical integration</p></div>
+          <div class="toolkit-group"><h3>Autonomy + data</h3><p>Python, machine learning, data collection, model training, autonomous navigation</p></div>
+          <div class="toolkit-group"><h3>Software</h3><p>Java, JavaScript, HTML, CSS, web development</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="micro-label">09 / Background</p>
+            <h2>Engineering, teaching, and building.</h2>
+          </div>
+          <p class="section-intro">I like working across disciplines and helping people make progress on projects.</p>
+        </div>
+        <div class="about-grid">
+          <article class="about-card">
+            <h3>Education + experience</h3>
+            <div class="about-row"><strong>Education</strong><p>Purdue University<br>Electrical Engineering<br>Expected May 2030</p></div>
+            <div class="about-row"><strong>Teaching</strong><p>Teacher Intern at theCoderSchool, June 2025-June 2026. Guided students through project-based coding lessons and worked with senior instructors on lesson design.</p></div>
+            <div class="about-row"><strong>Founder</strong><p>Built and maintained websites for local businesses and nonprofits through RASSY Works, from project scope through delivery and ongoing support.</p></div>
+          </article>
+          <article class="about-card">
+            <h3>How I work</h3>
+            <div class="about-row"><strong>Prototype</strong><p>Turn a system objective into a working combination of hardware, software, and mechanical parts.</p></div>
+            <div class="about-row"><strong>Integrate</strong><p>Check interfaces between sensors, computing, controls, power, wiring, and physical packaging.</p></div>
+            <div class="about-row"><strong>Iterate</strong><p>Use fit, calibration, and testing results to make the next design decision.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="wrap">
+        <div class="contact">
+          <div class="contact-inner">
+            <p class="section-kicker">Get in touch</p>
+            <h2>Have a hardware or robotics project in mind?</h2>
+            <p>I'm interested in internships and project work related to embedded systems, vehicle electronics, and autonomous robotics.</p>
+            <a class="contact-link" href="mailto:nagaprasanna.santosh07@gmail.com">nagaprasanna.santosh07@gmail.com</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Santosh Nagaprasanna · Electrical Engineering, Purdue</span>
+      <a href="index.html">Portfolio home</a>
+    </div>
+  </footer>
+</body>
+</html>
+
